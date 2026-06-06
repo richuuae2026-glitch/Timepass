@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abu Dhabi ITC Assessment Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Modern Design System Tokens */
+        :root {
+            /* Light Mode Palette Defaults */
+            --bg-main: #f1f5f9;
+            --surface: #ffffff;
+            --surface-hover: #f8fafc;
+            --border: #e2e8f0;
+            --border-hover: #cbd5e1;
+            
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-white-fixed: #ffffff;
+            
+            --accent: #0284c7;
+            --accent-glow: rgba(2, 132, 199, 0.08);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.1);
+            --error: #ef4444;
+            --error-glow: rgba(239, 68, 68, 0.1);
+
+            --radius-lg: 24px;
+            --radius-md: 14px;
+            --radius-sm: 8px;
+            --font-primary: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            --transition-smooth: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Dark Mode Token System Overrides */
+        [data-theme="dark"] {
+            --bg-main: #0b0f19;
+            --surface: #131a2c;
+            --surface-hover: #1c253d;
+            --border: #222f4d;
+            --border-hover: #3b4f7c;
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --success: #34d399;
+            --success-glow: rgba(52, 211, 153, 0.15);
+            --error: #f87171;
+            --error-glow: rgba(248, 113, 113, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-primary);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                        border-color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), 
+                        color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 24px 40px 24px;
+            position: relative;
+        }
+
+        /* Fixed Top-Right Theme Toggle Control Row */
+        .theme-toggle-wrapper {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .theme-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .switch-control {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch-control input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider-rail {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--border);
+            border-radius: 100px;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+        }
+
+        .slider-rail:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-main);
+            border-radius: 50%;
+            transition: var(--transition-smooth);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        input:checked + .slider-rail {
+            background-color: var(--accent);
+        }
+
+        input:checked + .slider-rail:before {
+            transform: translateX(24px);
+            background-color: var(--bg-main);
+        }
+
+        /* Central Interactive Card Element */
+        .app-card {
+            width: 100%;
+            max-width: 680px;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 44px;
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.04);
+            position: relative;
+            transform: translateY(0);
+        }
+
+        [data-theme="dark"] .app-card {
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        /* App Intros & Typography */
+        .intro-hero {
+            text-align: center;
+            padding: 16px 0;
+        }
+
+        .intro-hero h1 {
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 14px;
+            color: var(--text-main);
+        }
+
+        .intro-hero p {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 36px;
+        }
+
+        /* Universal Form Buttons */
+        .btn-action {
+            background-color: var(--text-main);
+            color: var(--surface);
+            border: none;
+            padding: 16px 32px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            width: 100%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--accent-glow);
+            filter: opacity(0.9);
+        }
+
+        /* Diagnostics Trackers & States */
+        .quiz-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .meta-tag {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .tracker-container {
+            width: 100%;
+            height: 7px;
+            background-color: var(--border);
+            border-radius: 100px;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .tracker-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), #06b6d4);
+            border-radius: 100px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .prompt-text {
+            font-size: 21px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 32px;
+            color: var(--text-main);
+            letter-spacing: -0.2px;
+        }
+
+        /* Selection Layout Matrix */
+        .choices-grid {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .choice-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px 24px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+        }
+
+        .choice-card:hover {
+            background-color: var(--surface-hover);
+            border-color: var(--border-hover);
+            transform: translateX(5px);
+        }
+
+        /* Realtime Response Feedback States */
+        .choice-card.is-correct {
+            background-color: var(--success-glow) !important;
+            border-color: var(--success) !important;
+            color: var(--success) !important;
+            font-weight: 600;
+        }
+
+        .choice-card.is-wrong {
+            background-color: var(--error-glow) !important;
+            border-color: var(--error) !important;
+            color: var(--error) !important;
+        }
+
+        .choice-card.is-locked {
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        .choice-card.is-correct.is-locked, 
+        .choice-card.is-wrong.is-locked {
+            opacity: 1;
+        }
+
+        /* Advanced Scrollable Modal Viewports */
+        .overlay-pane {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(15, 23, 42, 0.3);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition-smooth);
+            padding: 20px;
+        }
+
+        [data-theme="dark"] .overlay-pane {
+            background-color: rgba(4, 6, 11, 0.8);
+        }
+
+        .overlay-pane.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-body {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            width: 100%;
+            max-width: 640px;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+            transform: scale(0.95);
+            transition: var(--transition-smooth);
+        }
+
+        [data-theme="dark"] .modal-body {
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .overlay-pane.is-open .modal-body {
+            transform: scale(1);
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+        }
+
+        .pill-pass { background-color: var(--success-glow); color: var(--success); border: 1px solid var(--success); }
+        .pill-fail { background-color: var(--error-glow); color: var(--error); border: 1px solid var(--error); }
+
+        .score-headline {
+            font-size: 64px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .score-headline span {
+            font-size: 22px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .metric-matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 32px 0 24px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 24px 0;
+        }
+
+        .metric-cell span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .metric-cell strong {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* History Interactive Log Stack */
+        .review-header {
+            text-align: left;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 32px 0 16px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .review-item {
+            text-align: left;
+            background-color: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .review-question {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+
+        .review-answers {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .ans-pill {
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ans-pill.correct-match {
+            background-color: var(--success-glow);
+            color: var(--success);
+            border: 1px solid var(--success);
+            font-weight: 600;
+        }
+
+        .ans-pill.wrong-match {
+            background-color: var(--error-glow);
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+
+        /* Minimalist Structural Footer */
+        footer {
+            margin-top: 32px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Theme Switch Mechanism -->
+    <div class="theme-toggle-wrapper">
+        <span class="theme-label" id="theme-text-indicator">Light</span>
+        <label class="switch-control">
+            <input type="checkbox" id="theme-checkbox" onchange="toggleApplicationTheme()">
+            <span class="slider-rail"></span>
+        </label>
+    </div>
+
+    <div class="app-card">
+        <!-- STARTUP DISPLAY -->
+        <div id="welcome-screen" class="intro-hero">
+            <h1>ITC Practice Exam Simulator</h1>
+            
+            <button class="btn-action" onclick="initializeQuiz()">Begin Interactive Assessment</button>
+        </div>
+
+        <!-- RUNNING ASSESSMENT MODULE -->
+        <div id="quiz-screen" class="hidden">
+            <div class="quiz-meta-row">
+                <span id="question-counter" class="meta-tag">Question 1 of 350</span>
+                <span id="timer-display" class="meta-tag" style="color: var(--accent);">Elapsed: 00:00</span>
+            </div>
+            <div class="tracker-container">
+                <div id="progress-bar" class="tracker-fill"></div>
+            </div>
+            <div id="question-text" class="prompt-text"></div>
+            <ul id="options-list" class="choices-grid"></ul>
+        </div>
+    </div>
+
+    <!-- CLEAN STATS POPUP MODAL (WITH HISTORICAL SCORES) -->
+    <div id="result-modal" class="overlay-pane">
+        <div class="modal-body">
+            <div id="result-badge" class="status-pill">PASSED</div>
+            <div class="score-headline" id="modal-score">0<span>/347</span></div>
+            <p id="modal-percentage" style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px;"></p>
+            
+            <div class="metric-matrix">
+                <div class="metric-cell">
+                    <span>Duration</span>
+                    <strong id="modal-time">00:00</strong>
+                </div>
+                <div class="metric-cell">
+                    <span>Permit Valid</span>
+                    <strong id="modal-permit">N/A</strong>
+                </div>
+            </div>
+
+            <button class="btn-action" onclick="window.location.reload()">Restart Simulator</button>
+
+            <!-- Dynamic Question Log Target Area -->
+            <div class="review-header">Detailed Performance Log</div>
+            <div id="review-log-container"></div>
+        </div>
+    </div>
+
+    <!-- REQUIRED FOOTER COMPONENT -->
+    <footer>Developed by © RICHU MATHEW VENGASSERIL</footer>
+
+    <script>
+        // Verbatim historical dataset derived straight from source files[span_1](start_span)[span_1](end_span)
+        const rawDataset = [
+            { q: "Historical and Heritage sites in UAE include Umm al Nar and archeological located in emirate of?", a: "Abu Dhabi" },
+            { q: "Where is Sheikh Zayed heritage festival located?", a: "Al Wathba area" },
+            { q: "Sports landmarks in UAE include Zayed sports city is in?", a: "Al Khaleej al Arabi Street" },
+            { q: "Where is Yass mall located?", a: "Yas Island" },
+            { q: "Where is Al NOUF located?", a: "Outside Abu Dhabi" },
+            { q: "One of the heritage places in Abu Dhabi?", a: "Al Hosn Palace (Hamdan bin Mohammed)" },
+            { q: "Where is Jubail Mangrove Park?", a: "Sheikh Khalifa Highway" },
+            { q: "Where is the location of Abu Dhabi mall?", a: "Al Zahiyah area" },
+            { q: "Where is the location of IBIS Abu Dhabi Gate Hotel?", a: "Al Khaleej al Arabi Street (Rabdan area)" },
+            { q: "Island near Abu Dhabi city from west it's connected with city through Hodariyat bridge near al Bateen beach?", a: "Hodariyat island" },
+            { q: "Where is Emirates National Auto Museum?", a: "Hamim road, western region" },
+            { q: "Where is Mafraq hospital?", a: "Mafraq area (E11 with E22)" },
+            { q: "Where is Four Season Hotel?", a: "Al Mariah island" },
+            { q: "Where is Shangrila hotel?", a: "Rabdan area (Bain al Jessrain)" },
+            { q: "Where is the location of blood bank?", a: "Mubarak bin Mohammed street, Al Khaledia area" },
+            { q: "Where is Centro al Manhal hotel?", a: "Rashid bin Saeed al Maktoum street" },
+            { q: "Where is Masdar park?", a: "Masdar City" },
+            { q: "Where is Kings Gate Hotel?", a: "Zayed bin Sultan street (Al Zahiyah area)" },
+            { q: "Where is Marks & Spencer?", a: "Rashid bin Saeed al Maktoum street" },
+            { q: "Where is Heritage park?", a: "Corniche street" },
+            { q: "Where is Al Shahama?", a: "Outside of Abu Dhabi (Abu Dhabi Dubai road)" },
+            { q: "Where is Umm al Emarat park?", a: "Mohammed bin Khalifa street" },
+            { q: "Where is Al Diar Sawa hotel?", a: "Al Nahyan area" },
+            { q: "Where is Ferrari world?", a: "Yas Island" },
+            { q: "Where is Khalidia palace rihan by Rotana hotel?", a: "Corniche street" },
+            { q: "Where is Rahba Hospital?", a: "Abu Dhabi Dubai road" },
+            { q: "Where is Medeor hospital?", a: "Sultan bin Zayed the first street" },
+            { q: "Where is Al Makani mall?", a: "Al Shamkha area" },
+            { q: "Where is Oman embassy?", a: "Shakhbout bin Sultan street" },
+            { q: "Where is Hafeet Tomb?", a: "Al Ain" },
+            { q: "Where is Emirates Palace hotel?", a: "Corniche street" },
+            { q: "Where is the location od Mangrove national park?", a: "Zayed bin Sultan street" },
+            { q: "Where is the location of Abu Dhabi hostorical museum and Aquarium?", a: "Sheikh Khalifa park area" },
+            { q: "One of the famous traditional restaurants in Abu Dhabi?", a: "Al Fanar restaurant" },
+            { q: "In which part of Abu Dhabi Al Hudariyat island is located?", a: "West" },
+            { q: "In which part of Abu Dhabi Zahrat al Lebnan is located?", a: "East" },
+            { q: "Which one of the following considered one of the tourism attractions places in Abu Dhabi? 1. Qasr al Watan 2. Ferrari world 3. Emirates Palace hotel", a: "All the above" },
+            { q: "Where is Health Plus Medical center?", a: "Hazza bin Zayed the first street" },
+            { q: "Where is Kizad port located (Sheikh Khalifa port)?", a: "Abu Dhabi Dubai road (Al Samha area)" },
+            { q: "National center of Meteorology is in?", a: "Al Shawamekh" },
+            { q: "Where is Emirates park Zoo?", a: "al Shahama area, abu Dhabi Dubai road" },
+            { q: "Where is carpet market located?", a: "Mina area" },
+            { q: "Royal Rose hotel can be reach through?", a: "Zayed the first street" },
+            { q: "Christal hotel is in?", a: "Zayed the first street" },
+            { q: "Where is Grand Continental Flamingo hotel?", a: "Hamdan bin Mohammed street" },
+            { q: "Where is new Al Falah city?", a: "Outside of Abu Dhabi" },
+            { q: "Where is Marina Al Bateen?", a: "King Abdullah bin Abdul Aziz al saud street (Al Bateen area)" },
+            { q: "Where is Villaggio hotel (One to one hotel)?", a: "Al Nahyan area" },
+            { q: "Where is Mangrove park?", a: "Sheikh Zayed bin Sultan street" },
+            { q: "Sheikh Shakhbout medical city located?", a: "Mafraq area (E11 with E22)" },
+            { q: "Where is Mangrove hotel (Anantara hotel)?", a: "Zayed bin Sultan street" },
+            { q: "Where is City season hotel?", a: "Zayed the first street" },
+            { q: "Where is Al Riyadh in Abu Dhabi?", a: "Outside of Abu Dhabi near al Shamkah area" },
+            { q: "Where is Bawabath al Sharq mall?", a: "Baniyas east" },
+            { q: "Where is Circuit X Adventure park?", a: "Al Hudariyat island" },
+            { q: "Drivers and vehicles licensing department is located near to?", a: "Mushrif mall" },
+            { q: "Where is Al-Aryam island?", a: "Al Dhafra area" },
+            { q: "Where is Bab al Nojoom?", a: "Hudariyat island" },
+            { q: "Where is Al Forsan central mall?", a: "Khalifa city" },
+            { q: "Where is Bike park in Abu Dhabi?", a: "Hudariyat island" },
+            { q: "Where is Mafraq industrial area?", a: "Outside Abu Dhabi" },
+            { q: "Where is Marina Al Bateen?", a: "Inside Abu Dhabi (Al Bateen area)" },
+            { q: "Name of the 3 malls in Khalifa city?", a: "Al Forsan central mall, Safeer mall, Wellness Boulevard mall" },
+            { q: "Name of the nearest mall to Marina eye?", a: "Marina mall" },
+            { q: "Name of the 3 locations of vaccination?", a: "Mina port area, Al Bateen area, Al Manhal area, Zayed sports city" },
+            { q: "Distance between Abu Dhabi to Dubai?", a: "150km" },
+            { q: "Distance between Abu Dhabi to Al Ain?", a: "150km" },
+            { q: "Distance between Abu Al Ain to Dubai?", a: "150km" },
+            { q: "Where is Marsana?", a: "Hudariyat island" },
+            { q: "Where is Marvista?", a: "Hudariyat island" },
+            { q: "Where is 321 sport?", a: "Hudariyat island" },
+            { q: "Where is Masdar city?", a: "In the back of Airport and Khalifa city" },
+            { q: "Where is Gravity hotel?", a: "Mohammed bin Zayed city" },
+            { q: "Where is Capital park?", a: "Sultan bin Zayed the first street & Khalifa street (Al Dana area)" },
+            { q: "Where is location of Shawamekh?", a: "Outside of the Abu Dhabi near Shakbout city" },
+            { q: "Where is Mafraq mall?", a: "Baniyas east" },
+            { q: "Where is Holiday Inn hotel (Copthrone hotel)?", a: "Zayed the first street" },
+            { q: "Where is Danat al Emarat hospital?", a: "Al Khaleej al Arabi (Rabdan area)" },
+            { q: "Where is the location of Eclipse Boutique suites?", a: "Liwa street" },
+            { q: "Name of 3 pharmacy in Abu Dhabi?", a: "Al Manara Pharmacy (Khalifa street), Aster Pharmacy (Zayed the first/ Electra), BinSina Pharmacy Dana Plaza (Khalediya)" },
+            { q: "New Abu Dhabi cars showroom?", a: "Al Shamkha area (Outside of Abi Dhabi)" },
+            { q: "Where is the location for Children vaccination?", a: "Yas island" },
+            { q: "Where is the Abu Dhabi Investment Authority (ADIA)?", a: "Corniche with al Hisn street" },
+            { q: "Where is Hamim located?", a: "Western region (Outside of Abu Dhabi)" },
+            { q: "Where is Fay park?", a: "Al Reem island" },
+            { q: "Where is Rabdan mall?", a: "Rabdan area (Bain Al Jesrain)" },
+            { q: "Where is fish market?", a: "Mina area" },
+            { q: "Where is Fermount Bab al Bahr hotel?", a: "Rabdan area (Bain Al Jesrain)" },
+            { q: "Where is Southern sun hotel?", a: "Mina street" },
+            { q: "Where is Danat al Emarat Women and Children hospital?", a: "Rabdan area" },
+            { q: "Where is ADNOC Technical academy?", a: "Al Shamkah abu Dhabi" },
+            { q: "Where is Indian Palace restaurant?", a: "Sheikh Zayed bin Sultan street" },
+            { q: "Where is Al Jazeera club?", a: "Sultan bin Zayed the first street" },
+            { q: "Where is Edition Hotel?", a: "King Abdullah bin Abdul Aziz al saud street (Al Bateen area)" },
+            { q: "Where is ADNOC Business center (Abu Dhabi energy center)?", a: "Al Bateen street" },
+            { q: "What is the name of largest Oasis in emirate of Abu Dhabi?", a: "Liwa Oasis" },
+            { q: "Where is Driving testing center?", a: "Baniyas and Al Ain" },
+            { q: "Where is the location of Courtyard mall?", a: "Al Riyad city" },
+            { q: "Where is Yas Mart?", a: "Baniyas" },
+            { q: "The nearest shopping mall to Ethihad towers is?", a: "Marina mall" },
+            { q: "Where is location of IBIS Abu Dhabi Gate?", a: "Al Khaleej al Arabi Street (Rabdan area)" },
+            { q: "Where is the location of Health Plus medical center?", a: "Hazza bin Zayed the first street (In the back of Global care hospital)" },
+            { q: "Where is the location of Sheikh Zayed Heritage festival?", a: "Al Wathba area" },
+            { q: "Identify the shortest route from Khalifa hospital to Abu Dhabi mall?", a: "Karama, Al Falah, Al Zahiya" },
+            { q: "Where is Emirate's identity authority?", a: "Khalifa city" },
+            { q: "Where is the location of Zayed university?", a: "Zayed city" },
+            { q: "Is Danat Al Emarat hospital for women and children located on Hazza bin Zayed the first street?", a: "No. It's located Rabdan area (Officer city)" },
+            { q: "Is Khalidia palace rayhan hotel by Rotana on Khalidiya street?", a: "No. It's located on Corniche Ras al Akhdar area" },
+            { q: "Where is the location of Indian Palace retaurant?", a: "Sheikh Zayed bin Sultan street" },
+            { q: "Is Mediclinic (Al Noor Hospital) in Elctra street?", a: "No, It's located on Khalifa street" },
+            { q: "Where is Hudariyat island located in Abu Dhabi?", a: "West of Abu Dhabi" },
+            { q: "Where is the location of birds and ornamental fish market?", a: "Mina area" },
+            { q: "Where is the location of W Abu Dhabi Hotel?", a: "Yas island" },
+            { q: "Where is the location of Al Diar Dana hotel?", a: "Al Zahiyah area" },
+            { q: "Where is IKEA?", a: "Yas island" },
+            { q: "Where is Abu Dhabi vehicle and licensing department?", a: "Sultan bin Zayed the first street (Muroor street)" },
+            { q: "Burjeel hospital can be reach through?", a: "Al Najda street" },
+            { q: "BMW Showroom Abu Dhabi is located on?", a: "Zayed the first street" },
+            { q: "Where is the location of Ramada hotel Abu Dhabi?", a: "Al Mina street" },
+            { q: "How many branches of Ramada hotel in Abu Dhabi?", a: "2 branches" },
+            { q: "Where is the location of Family Development foundation HQ?", a: "Mushrif area" },
+            { q: "Where is the largest leaning tower located in the UAE?", a: "Abu Dhabi (Andaz Capital Gate Hotel located Al Khaleej al arabi street)" },
+            { q: "Where is ministry of community Development (Ministry of social affair)?", a: "Rashid bin Saeed al Maktoum street (Airport road)" },
+            { q: "Where is location of Al Bateen airport?", a: "Rashid bin Saeed al Maktoum street" },
+            { q: "Al Wahat al karama located inside Reem island?", a: "No, It's located opposite Sheikh Zayed grand mosque" },
+            { q: "Where is location fo Al Seef Resort and Spa?", a: "Sheikh Zayed bin Sultan street next to Al Seef Village mall" },
+            { q: "Yas beach is in the ...... Side of Yas island?", a: "Southern" },
+            { q: "Where is Royal M hotel?", a: "Al Bateen area (King Abdullah bin Abdul Aziz al Saud street)" },
+            { q: "Where is location of ADNEC?", a: "Al Khaleej al arabi street" },
+            { q: "Marry the mother of Jesus mosque is in", a: "Mushrif area" },
+            { q: "Masdar institute of Science and Technology (Masdar university) is in?", a: "Masdar City" },
+            { q: "What is the building location in Al Saada street cross to Rashid bin Saeed street?", a: "Immigration department" },
+            { q: "Fairmount Bab al Bahr abu Dhabi is located nearby?", a: "Department of Transport and ItC main office" },
+            { q: "Heritage village abu Dhabi is located nearby", a: "Marina mall (Corniche street)" },
+            { q: "Abu Dhabi university in Abu Dhabi is located?", a: "in the left side those heading to Al Ain (Al Mahvy area abu Dhabi Al Ain road)" },
+            { q: "Delma park can be reached through?", a: "Sheikha Fatima bint Mubarak street" },
+            { q: "Deerfield mall is in?", a: "Al Bahiya area Abu Dhabi Dubai road" },
+            { q: "One of the common names of 22 street is?", a: "Al Najda" },
+            { q: "Identify the shortest route from Abu Dhabi municipality to Marina mall?", a: "Salam, Corniche, King Salman bin abdul Aziz Al Saud street" },
+            { q: "Where is location of Jannah Burj al Sarab hotel?", a: "Mina street" },
+            { q: "Where is Judicial department?", a: "Al Khaleej al Arabi street" },
+            { q: "Where is location of Marina Eye?", a: "Corniche street near to Marina mall" },
+            { q: "The ITC taxi inspection is in?", a: "Baniyas" },
+            { q: "Where is Sheikh Khalifa park?", a: "Sheikh Zayed bin Sultan street" },
+            { q: "Where is location of Abu Dhabi Chamber?", a: "Corniche street" },
+            { q: "Where is location of Hameem?", a: "Western region (Al Dhafra area)" },
+            { q: "Where is location of Masdar city?", a: "Near to airport and Khalifa city" },
+            { q: "Where is the location of New Medical Center (NMC)?", a: "Zayed the first street/ Electra" },
+            { q: "Where is location of Department of Finance?", a: "Rashid bin Saeed al maktoum street" },
+            { q: "Where is location of Department of Transport?", a: "Rabdan area (Bain Al Jesrain)" },
+            { q: "where is location of Abu Dhabi Police HQ?", a: "Shakhbout bin Sultan street" },
+            { q: "Where is location of Gulf Diagnostic Center hospital?", a: "Al Khaleej al arabi street" },
+            { q: "Imperial collage London Diabetes center is located on?", a: "Al Khaleej al arabi street" },
+            { q: "Where is location of Indian embassy?", a: "Embassies area" },
+            { q: "Where is location of Al Bateen beach?", a: "Khalifa al Mubarak street (Mahraba Jadid)" },
+            { q: "Where is location of Rixox Premium hotel?", a: "Saadiyat island" },
+            { q: "Identify the shortest route from Abu Dhabi bus terminal to Emirates Palace hotel?", a: "Hazza bin Zayed the first then King Abdullah bin Abdul Aziz al Saud street" },
+            { q: "The Federal authority for identity & citizenship (Immigration office for foreigners) is in?", a: "Shakhbout bin Sultan street / Al Saada street" },
+            { q: "Where is location of Phillippine embassy?", a: "Al Dhafra street, Mushrif area" },
+            { q: "Where is location of Park hyatt Abu Dhabi hotel?", a: "Saadiyat island" },
+            { q: "Where is location of Capital mall?", a: "Mohammed bin Zayed city" },
+            { q: "Where is location of Splash park?", a: "Hudariyat island" },
+            { q: "Where is Saadiyat beach club (Monte carlo previous name)", a: "Saadiyat island" },
+            { q: "Where is Sky tower?", a: "Al Reem island (Outside of Abu Dhabi)" },
+            { q: "Where is World trade center in Abu Dhabi?", a: "Khalifa street" },
+            { q: "Where is location ofCleveland Clinic Abu dhabi?", a: "Al Mariah island" },
+            { q: "Where is Heritage village in Abu Dhabi?", a: "Corniche near to Marina mall" },
+            { q: "Where is location of Marina al Bateen?", a: "Al Bateen area (King Abdullah bin Abdul Aziz al Saud street)" },
+            { q: "Al Shamkha located outside of Abu Dhabi island?", a: "Yes" },
+            { q: "Where is location of Staybridge Suites hotel?", a: "Yas island" },
+            { q: "Where is location of Bawabat Al Sharq mall?", a: "Baniyas east" },
+            { q: "Where is location of Abu Dhabi Central post office?", a: "Sultan bin Zayed the first (Madinat Zayed area)" },
+            { q: "Where is location of Abu Dhabi mall?", a: "Al Zahiyah area" },
+            { q: "Where is the location of Sheraton hotel Khalidiya?", a: "Zayed the first street (Khalidiya area)" },
+            { q: "What is the best route from Zayed military hospital to Al Wahda mall?", a: "Al Khaleej al Arabi street, Khalifa bin Shakbout, then Hazza bin Zayed the first street" },
+            { q: "Where is Corniche hospital located in Abu Dhabi?", a: "Corniche" },
+            { q: "Sheikh Khalifa medical city is between two streets, name them?", a: "Karama and Rashid bin Zayed al Maktoom street" },
+            { q: "What is the name of the street which connect immigration office and higher collect of technology?", a: "Shakbout bin Sultan street" },
+            { q: "Where is Grand Millenium Al Wahda hotel?", a: "ayed the first street" },
+            { q: "Where is location of Al Shawamekh area?", a: "Outside Abu Dhabi" },
+            { q: "Where is location of Universal hospital?", a: "Rashid bin Saeed al maktoum street" },
+            { q: "Al Raha hospital is located on the intersection of?", a: "Najda and Electra" },
+            { q: "Abu Dhabi Falcon hospital located near?", a: "Airport and Shamkha area" },
+            { q: "The common name of sport city park is?", a: "Old Airport park" },
+            { q: "Among the landmark on Al Mawgab with Sultan bin Zayed the first street in Abu Dhabi is?", a: "Police collage (Al Rihan area)" },
+            { q: "Where is location of Shams project Abu Dhabi?", a: "Madinat Zayed" },
+            { q: "Where is location of Shams Butik?", a: "Al Reem island" },
+            { q: "Where is location of Emirates Driving school?", a: "Outside Abhu Dhabi (Mussafah Sanaiya)" },
+            { q: "The Former name of Al Zahiyah area is ?", a: "Tourist club area" },
+            { q: "Family park can be reached through?", a: "Corniche street" },
+            { q: "Abu Dhabi country club is in?", a: "Shakbout bin Sultan/ Al Saada street" },
+            { q: "Al Raha mall is located opposite to?", a: "Khalifa city" },
+            { q: "Where is location of Eastern Mangrove hotel?", a: "Sheikh Zayed bin Sultan street" },
+            { q: "Where is location of Ethihad towers?", a: "Corniche street" },
+            { q: "Where is location of USA Embassy?", a: "Embassies area" },
+            { q: "Is Yas mart located in Khalifa city area?", a: "No, It's in Baniyas area" },
+            { q: "Where is location of Singapore embassy?", a: "Al Khaleej al Arabi street" },
+            { q: "Where is Delma mall?", a: "Outside Abu Dhabi (Mussafah Sanaiya)" },
+            { q: "Where is location of Liwa collage of Technology (Emirates collage of Technology)?", a: "Al Najda street" },
+            { q: "Emirates Alluminium company is located near?", a: "Sheikh Khalifa Kizad port (Al Samha city Abu Dhabi Dubai road)" },
+            { q: "Al Ain University of science and technology - Abu Dhabi branch located in?", a: "Mohmmed bin Zayed city" },
+            { q: "Is there Burjeel hospital in Mohammed bin Zayed city?", a: "Yes" },
+            { q: "Where is location of Al Ahalia hospital?", a: "Hamdan bin Mohammed street" },
+            { q: "Al Mamoura building is in?", a: "Al Nahyan area (Sultan bin Zayed first & Mohammed bin khalifa street)" },
+            { q: "Where is location of Al Bahar tower?", a: "Sheikh Zayed bin Sultan street (Al Nahyan area)" },
+            { q: "Where is location of Al Forsan Central mall?", a: "Khalifa city" },
+            { q: "Is Al Muhairy shopping center located in Arabian Gulf street?", a: "No, It's located in Zayed the first street (Al Khalediya area)" },
+            { q: "Where is location of Department of Culture and Tourism in Abu Dhabi?", a: "Corniche street, Same building Nation towers" },
+            { q: "Where is Westin hotel (VOGO hotel)?", a: "Khalifa city" },
+            { q: "The ministry of Finance can be reached through?", a: "Al Falah street" },
+            { q: "Al Dhafra dental center can be reached through ?", a: "Salama bin Butti street" },
+            { q: "Abu Dhabi Civil Defence General Directorate is located?", a: "Near water and Electricity Authority" },
+            { q: "Zakat fund can be reached through?", a: "Al Khaleej al Arabi street" },
+            { q: "The Directorate of Traffic and Patrol Abu Dhabi is in?", a: "Dihan Street (Al Zafrana area)" },
+            { q: "Zayed Military hospital located on?", a: "Al Khaleej al Arabi street" },
+            { q: "The ministry of foreign affairs and International cooperation can be reached through?", a: "King Abdullah bin Abdul Aziz al saud street (Al Bateen area)" },
+            { q: "The Ministry of energy and industry can be reached through?", a: "Al Falah street" },
+            { q: "Where is location of Phillippine embassy?", a: "Al Dafra street (Mushrif area)" },
+            { q: "Abu Dhabi Investment authority can be reached through?", a: "Al Hisn street" },
+            { q: "Where is location of Aloft hotel in Abu Dhabi?", a: "Al Khaleej al Arabi street" },
+            { q: "Department of Education and Knowledge is located near to?", a: "Sheikh Khalifa park & Ministry complex" },
+            { q: "The ministry of Interior can be reached through?", a: "Al Khaleej al Arabi street" },
+            { q: "LLH Hospitl is located on?", a: "Zayed the first street" },
+            { q: "Radisson Blue (Hilton Abu Dhabi) can be reached through?", a: "Corniche street" },
+            { q: "al Ethihad clinic can be reached through?", a: "Mohammed bin Khalifa street" },
+            { q: "Sheikha Fatima Bint Mubarak mosque is in?", a: "Mohammed bin Zayed city" },
+            { q: "Baniyas police station is located near?", a: "Bawabath Al Shargh mall" },
+            { q: "The former name of Shakbout city?", a: "Khalifa city B" },
+            { q: "The Crown Prince court is located on?", a: "King Abdullah bin Abdul Aziz al saud street (Al Bateen area)" },
+            { q: "Khalifa university abu Dhabi is located opposite to?", a: "Abu Dhabi Police GHQ" },
+            { q: "Where is location of Kingdom of Saudi Arabia embassy?", a: "Embassies area" },
+            { q: "Where is Al Diar capital hotel?", a: "Al Mina street" },
+            { q: "Where is Statistics center?", a: "abu Dhabi Global market square- Al Mariyah island" },
+            { q: "Where is location of Central bank of UAE in Abu Dhabi?", a: "King Abdullah bin Abdul Aziz al saud street (Al Bateen area)" },
+            { q: "How many airports in Abu Dhabi?", a: "2 Airports (Abu Dhabi International airport and Al Ain international airport)" },
+            { q: "Where is Abu Dhabi Security Exchange?", a: "Al Hisn street (Landmark tower)" },
+            { q: "What is best route from new ITC to Sheraton hotel Corniche?", a: "Rabdan area to Abu Dhabi Al Ain road then Airport road and Salama street" },
+            { q: "What is name of the street which connect immigration office and Higher collage of technology?", a: "Shakbout bin Sultan / Al Saada street" },
+            { q: "Abu Dhabi Police collage can be reached through?", a: "Sultan bin Zayed the first street" },
+            { q: "Among landmarks Al Zahiya street in Abu Dhabi?", a: "Abu Dhabi mall" },
+            { q: "Where is location of Italian embassy?", a: "Corniche street, Ethihad towers" },
+            { q: "Where is location of DOT (Department of Transport)?", a: "Rabdan area (Bain al Jessrain)" },
+            { q: "Louver museum Abu dhabi is in?", a: "Saadiyat island" },
+            { q: "Al Shaabiya police station located in?", a: "Shakbout bin Sultan street" },
+            { q: "One of the common names of Al Khaleej al Arabi street?", a: "Musaffah road" },
+            { q: "The Saadiyat beach golf club is in?", a: "Al Saadiyat island" },
+            { q: "Where is location of Ramada Downtown hotel?", a: "Sheikh zayed bin Sultan street" },
+            { q: "Al Rowda clinic is in?", a: "Al Karama street" },
+            { q: "Al Zafranah clinic is in?", a: "Sultan bin Zayed the first street (Al Zahra area)" },
+            { q: "Among landmarks on Dihan Street?", a: "Traffic Patrol Directorate" },
+            { q: "Sheikh Khalifa medical city (Hospital) is in?", a: "Al Karama street" },
+            { q: "Abu Dhabi Municipality can be reached through?", a: "Al Falah street" },
+            { q: "Among ladmarks on Al Mawgab street Abu Dhabi?", a: "Police collage" },
+            { q: "Among ladmarks on Dhafeer street Abu Dhabi?", a: "Abu Dhabi Cooperative society" },
+            { q: "Where is location of Warner Bros world?", a: "Yas island" },
+            { q: "The Abu Dhabi blood bank is located nearby?", a: "Khalidiya mall" },
+            { q: "Where is location of Al Wathba Luxury hotel and resort?", a: "Al Wathba south" },
+            { q: "The Dusit Thani hotel in Abu Dhabi is located on?", a: "Sultan bin Zayed the first street, Al Nahyan area" },
+            { q: "What is the name of the street located between Dusit Thani hotel and Al Jazeera club?", a: "Sultan bin Zayed the first street" },
+            { q: "Dar Al Shifa hospital can be reached through?", a: "Najda and Defense street" },
+            { q: "Al Bateen clinic can be reached through?", a: "Al Bateen street" },
+            { q: "One of the common names of Sheikh Zayed bin Sultan street?", a: "Salam street" },
+            { q: "The Department of Economic Development can be reached through", a: "Al Najda street" },
+            { q: "Mohammed V University (Sheikh Mohammed bin Zayed university for humanity) is in?", a: "Sultan bin Zayed the first street" },
+            { q: "INSEAD university is in?", a: "Al Mariah island" },
+            { q: "Among landmarks on Al Dhafra street in Abu Dhabi is?", a: "Mushrif mall" },
+            { q: "Formal park can be reached through?", a: "Corniche street" },
+            { q: "The Higher collage of Technology for women - Abu Dhabi is in area between the intersection of Sheikh Sultan bin Zayed the 1st street, Najda street and ?", a: "Hazza bin Zayed the first and Al Falah street" },
+            { q: "Al Wahda mall is located near?", a: "Grand Millenium hotel and Bus station" },
+            { q: "Sheikh Zayed grand mosque is located?", a: "Right side those heading to Corniche from Khaleej al Arabi street" },
+            { q: "The former name of Al Danah is?", a: "Madinat Zayed" },
+            { q: "Where is location of Mafraq industrial area?", a: "Al Reem island" },
+            { q: "Mazyad mall is in?", a: "Mohammed bin Zayed city" },
+            { q: "Identify the shortest route from Saudi Arabia Embassy to Al Bateen airport?", a: "Embassies area then Airport road" },
+            { q: "The nearest city to Khalifa port is?", a: "Al Samha" },
+            { q: "Al Raha beach is located near?", a: "Al Raha mall, Al Raha theater - opposite Khalifa city" },
+            { q: "The former name of Al Maqta is?", a: "Bain al Jessrain" },
+            { q: "Where is Abu Dhabi New car showroom?", a: "Al Rahayel city" },
+            { q: "CERT office is located near?", a: "Higher collage of technology for men and Dusit Thani hotel" },
+            { q: "Where is location of Bab Al Qasar hotel?", a: "Corniche street" },
+            { q: "One of the common names of Al Falah street?", a: "Passport street" },
+            { q: "Al Yahar (Al Aameara) is located on?", a: "Abu Dhabi Al Ain road" },
+            { q: "Where is Hafeet mountain?", a: "Al Ain (Hazza bin Sultan street)" },
+            { q: "The General Secretariat of the executive council - Al Khazna 1 is located near?", a: "Airport road in the back of Carrefour" },
+            { q: "Abu Dhabi Gate city (Officer city) is located near?", a: "Bain al Jessrain" },
+            { q: "Sheikh Khalifa park is located near?", a: "Ministry complex" },
+            { q: "Where is location of Rosewood hotel?", a: "Al Mariah island" },
+            { q: "Mention 3 location of COVID 19 test places?", a: "Musaffah in the back of ICAD, Zayed sports city, Mina port area" },
+            { q: "Where is location of My City Center?", a: "Masdar City" },
+            { q: "What are the 3 longest streets in Abu Dhabi?", a: "Al Khaleej al arabi street, Rashid bin Zayed al Maktoom street, Sheikh Zayed bin Sultan street" },
+            { q: "Which one of the following considered one of the attractive places in Yas island? 1.Ferrari world 2. W Abu Dhabi hotel 3. Water world 4. Formula 1", a: "Ferrari world" },
+            { q: "Where is Sofitel hotel?", a: "Corniche street" },
+            { q: "Urban park can be reached through?", a: "Corniche street" },
+            { q: "Qasr Al Hosn is in?", a: "Hamdan bin Mohammed street" },
+            { q: "The Al Seef village mall is in?", a: "Sheikh Zayed bin Sultan street (Sheikh Khalifa park area)" },
+            { q: "How many branches Saint Regis Hotel are in Abu Dhabi?", a: "2 branches" },
+            { q: "Emirates Palace hotel can be reached through ?", a: "King Abdullah bin Abdul Aziz al saud street and Corniche street" },
+            { q: "Abu Dhabi Media company is located on?", a: "Mohammed bin Khalifa street" },
+            { q: "Al Amera is located?", a: "Abu Dhabi Al Ain road" },
+            { q: "Life care hospital is in?", a: "Musaffah Sanaiya" },
+            { q: "Al Madinah Police station is on?", a: "Mina area" },
+            { q: "What is the name of mall in New Al Falah city?", a: "Al Falah central mall" },
+            { q: "Oasis in UAE are?", a: "Liwa and Al Ain" },
+            { q: "Al mariah island located in the emirate of ?", a: "Abu Dhabi" },
+            { q: "sports landmarks in UAE include Abu Dhabi Equestrian club locted in Abu Dhabi city on?", a: "Shakbout bin Sultan" },
+            { q: "Al Reem island is in the Emirates of?", a: "Abu Dhabi" },
+            { q: "One of the common names of Hazza bin Zayed the first street?", a: "Defense street" },
+            { q: "Where is Police collage?", a: "Al Rihan area" },
+            { q: "Where is My town center?", a: "Mohammed bin Zayed city" },
+            { q: "Where is the location of Cristal hotel abu Dhabi?", a: "Zayed the first street" },
+            { q: "Liwa collage is located near?", a: "Department of Economic development" },
+            { q: "Where is Al Muhairy center?", a: "Zayed the first" },
+            { q: "One of the common names of Dalma street is?", a: "Al Najda" },
+            { q: "Where is the location of Shams Abu Dhabi?", a: "Outside of Abu Dhabi (Al Reem island)" },
+            { q: "Le- Royal Meridien- Abu Dhabi hotel is located nearby?", a: "Al Mariyah mall" },
+            { q: "What is the name of the street which connect Federal authority for identity, Cityzenship and Al Hudariyat island?", a: "Shakbout bin Sultan street" },
+            { q: "Where is Intercontinental hotel?", a: "King Abdullah bin Abdul Aziz al saud street (Al Bateen area)" },
+            { q: "Where is Sorbonne University?", a: "Al Reem island" },
+            { q: "Where is location of Erth hotel?", a: "Al Khaleej al Arabi street" },
+            { q: "Sheikh Shakhbout medical city located nearby?", a: "Zayed higher organization for people of Determination" },
+            { q: "Identify the shortest route from Sheikh Khalifa hospital to Abu Dhabi Municipality?", a: "Karama, Al Falah" },
+            { q: "Sheikh Khalifa hospital located between 2 streets. What are they?", a: "Karama and Airport road" },
+            { q: "What is the meaning of: City/town - Collage - Club - Apartment - Airport", a: "Madeena, Nadi, Shaka, Matar" },
+            { q: "What is the meaning of this sentence: Drop me near of Abu Dhabi mall", a: "Nazal ni min garib markaz tasawoq Abu Dhabi" },
+            { q: "What is the meaning of this sentence: Switch on the A/C", a: "Shagal mokayef" },
+            { q: "What is the meaning of this sentence: Turn right before the signal", a: "Lef yameen min gabel ishara" },
+            { q: "What is the meaning of: Wait, Go, Stop here, go to the other side", a: "Entazer, Roh, Wakif hina, Roh sob tani" },
+            { q: "What is the meaning of: Roundabout, Street, Bridge, Intersection?", a: "Dawar, Sharie, Jesser, Takato turuk" },
+            { q: "What is the meaning of Up, Down, Before, After?", a: "Fouq, Tahet, Kabel, Baad" },
+            { q: "Where is Etisalat main office?", a: "Rashid bin Zayed al Maktoom street" },
+            { q: "Where is the location of Abu Dhabi Chamber of commerce and industries?", a: "Corniche with Rashid bin Zayed al Maktoom street" },
+            { q: "If you got 85 marks in the test, what will be the duration of your permit?", a: "2 years" },
+            { q: "The colour of the airport taxi in Abu Dhabi?", a: "Black" },
+            { q: "Do we have specific speeds on roads?", a: "Yes" },
+            { q: "The mission of ITC inspector?", a: "Monitor the taxi" },
+            { q: "There is a plastic separtor between the driver and passanger in the following taxi:", a: "Smart taxi" },
+            { q: "Traffic fine for overtaking at unauthorized places is?", a: "600 aed" },
+            { q: "Maximum speed for driving within the Abu Dhabi city?", a: "80 kmph" },
+            { q: "in MDT Streamax, the driver can print?", a: "Old recipt, current recipt" },
+            { q: "Beach overseas Hudariyat island?", a: "Al Bateen" },
+            { q: "Exceeding speed limit no more than 20km", a: "300 aed" },
+            { q: "Exceeding speed limit no more than 30km", a: "600 aed" },
+            { q: "Exceeding speed limit no more than 40km", a: "700 aed" },
+            { q: "Exceeding speed limit no more than 50km", a: "1000 aed" },
+            { q: "Exceeding speed limit no more than 60km", a: "15000 aed + 8 black points" },
+            { q: "Exceeding speed limit more than 60km", a: "2000 aed + 12 black points" },
+            { q: "Exceeding speed limit no more than 80km", a: "3000 aed + 23 black points" }
+        ];
+
+        const samplePool = Array.from(new Set(rawDataset.map(obj => obj.a)));
+
+        let activeIndex = 0;
+        let runningScore = 0;
+        let clockSeconds = 0;
+        let backgroundTimer = null;
+        
+        // Tracking array to accumulate user run state responses
+        let sessionAnswersLog = [];
+
+        function toggleApplicationTheme() {
+            const checkbox = document.getElementById('theme-checkbox');
+            const labelIndicator = document.getElementById('theme-text-indicator');
+            
+            if (checkbox.checked) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                labelIndicator.innerText = "Dark";
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                labelIndicator.innerText = "Light";
+            }
+        }
+
+        function randomScramble(arr) {
+            return arr.sort(() => Math.random() - 0.5);
+        }
+
+        function initializeQuiz() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            clockSeconds = 0;
+            sessionAnswersLog = [];
+            backgroundTimer = setInterval(() => {
+                clockSeconds++;
+                const displayMins = String(Math.floor(clockSeconds / 60)).padStart(2, '0');
+                const displaySecs = String(clockSeconds % 60).padStart(2, '0');
+                document.getElementById('timer-display').innerText = `Elapsed: ${displayMins}:${displaySecs}`;
+            }, 1000);
+
+            renderActiveQuestion();
+        }
+
+        function renderActiveQuestion() {
+            const node = rawDataset[activeIndex];
+            
+            document.getElementById('question-counter').innerText = `Question ${activeIndex + 1} of ${rawDataset.length}`;
+            const computeProgress = (activeIndex / rawDataset.length) * 100;
+            document.getElementById('progress-bar').style.width = `${computeProgress}%`;
+            
+            document.getElementById('question-text').innerText = node.q;
+
+            let structuralOptions = [node.a];
+            while (structuralOptions.length < 4) {
+                let filler = samplePool[Math.floor(Math.random() * samplePool.length)];
+                if (!structuralOptions.includes(filler)) {
+                    structuralOptions.push(filler);
+                }
+            }
+            structuralOptions = randomScramble(structuralOptions);
+
+            const displayList = document.getElementById('options-list');
+            displayList.innerHTML = '';
+
+            structuralOptions.forEach(phrase => {
+                const item = document.createElement('li');
+                item.className = 'choice-card';
+                item.innerText = phrase;
+                item.onclick = () => verifySelection(item, phrase, node.a);
+                displayList.appendChild(item);
+            });
+        }
+
+        function verifySelection(targetNode, userSelection, trueSelection) {
+            const totalCards = document.querySelectorAll('.choice-card');
+            totalCards.forEach(card => card.classList.add('is-locked'));
+
+            const isCorrect = (userSelection === trueSelection);
+
+            // Record response state metrics
+            sessionAnswersLog.push({
+                question: rawDataset[activeIndex].q,
+                userChoice: userSelection,
+                correctChoice: trueSelection,
+                isCorrect: isCorrect
+            });
+
+            if (isCorrect) {
+                targetNode.classList.add('is-correct');
+                runningScore++;
+            } else {
+                targetNode.classList.add('is-wrong');
+                totalCards.forEach(card => {
+                    if (card.innerText === trueSelection) card.classList.add('is-correct');
+                });
+            }
+
+            setTimeout(() => {
+                activeIndex++;
+                if (activeIndex < rawDataset.length) {
+                    renderActiveQuestion();
+                } else {
+                    concludeSimulation();
+                }
+            }, 1000);
+        }
+
+        function concludeSimulation() {
+            clearInterval(backgroundTimer);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            
+            const measuredPercentage = ((runningScore / rawDataset.length) * 100).toFixed(1);
+            const badgeElement = document.getElementById('result-badge');
+            
+            if (measuredPercentage >= 75) {
+                badgeElement.innerText = "PASSED";
+                badgeElement.className = "status-pill pill-pass";
+            } else {
+                badgeElement.innerText = "FAILED";
+                badgeElement.className = "status-pill pill-fail";
+            }
+
+            document.getElementById('modal-score').innerHTML = `${runningScore}<span>/${rawDataset.length}</span>`;
+            document.getElementById('modal-percentage').innerText = `${measuredPercentage}% Total Diagnostic Accuracy`;
+
+            const runtimeMins = String(Math.floor(clockSeconds / 60)).padStart(2, '0');
+            const runtimeSecs = String(clockSeconds % 60).padStart(2, '0');
+            document.getElementById('modal-time').innerText = `${runtimeMins}:${runtimeSecs}`;
+
+            let conditionalPermit = "None";
+            if (runningScore >= 85) {
+                conditionalPermit = "2 Years";
+            } else if (measuredPercentage >= 75) {
+                conditionalPermit = "1 Year";
+            }
+            document.getElementById('modal-permit').innerText = conditionalPermit;
+
+            // Generate the Review Element List Block Elements
+            const targetContainer = document.getElementById('review-log-container');
+            targetContainer.innerHTML = '';
+
+            sessionAnswersLog.forEach((item, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'review-item';
+
+                const qTitle = document.createElement('div');
+                qTitle.className = 'review-question';
+                qTitle.innerText = `${index + 1}. ${item.question}`;
+                wrapper.appendChild(qTitle);
+
+                const pile = document.createElement('div');
+                pile.className = 'review-answers';
+
+                if (item.isCorrect) {
+                    const pill = document.createElement('div');
+                    pill.className = 'ans-pill correct-match';
+                    pill.innerText = `✓ Correct: ${item.correctChoice}`;
+                    pile.appendChild(pill);
+                } else {
+                    const wrongPill = document.createElement('div');
+                    wrongPill.className = 'ans-pill wrong-match';
+                    wrongPill.innerText = `✗ Your Answer: ${item.userChoice}`;
+                    pile.appendChild(wrongPill);
+
+                    const rightPill = document.createElement('div');
+                    rightPill.className = 'ans-pill correct-match';
+                    rightPill.innerText = `✓ Expected Answer: ${item.correctChoice}`;
+                    pile.appendChild(rightPill);
+                }
+
+                wrapper.appendChild(pile);
+                targetContainer.appendChild(wrapper);
+            });
+
+            document.getElementById('result-modal').classList.add('is-open');
+        }
+    </script>
+</body>
+</html>
